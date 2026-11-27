@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大模型测试工程师 · 冲刺作战台（Serving · 协议 · RL+Agent · 评测）</title>
+<meta name="description" content="大模型测试工程师面试知识库：推理部署架构、TTFT/TPOT性能实验室、协议兼容、RL+Agent全链路校验、模型评测体系与项目迁移话术。">
+<script>
+(function(){
+  var t = null;
+  try { t = localStorage.getItem('llmt:theme'); } catch(e) {}
+  if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn mobile-only" id="menuToggle" aria-label="打开导航">☰</button>
+  <button class="brand" id="brandHome" title="回到总览">
+    <span class="brand-mark"></span>
+    <span class="brand-txt">大模型测试冲刺台</span>
+  </button>
+
+  <div class="search-wrap">
+    <input id="globalSearch" class="search" type="search" placeholder="搜索概念 / 开源项目 / 面试题（如 GRPO、TTFT、veRL）" autocomplete="off">
+    <div id="searchResults" class="search-pop" hidden></div>
+  </div>
+
+  <div class="top-tools">
+    <span class="pill stat-pill" title="已掌握进度（7天计划 + 18道面试题）">
+      进度 <b id="progVal">0%</b>
+    </span>
+    <button class="pill" id="timerBtn" title="点击开始/暂停 60s 口述计时，双击清零">⏱ 00:00</button>
+    <button class="pill" id="themeBtn" title="切换明暗主题">◐ 主题</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-section-label">学习主线（紧扣 JD）</div>
+    <nav id="sideNav" class="side-nav"></nav>
+
+    <div class="side-divider"></div>
+    <div class="side-card">
+      <div class="side-card-title">学习进度快照</div>
+      <div class="mini-bar"><i id="sideProgBar" style="width:0%"></i></div>
+      <div class="side-meta">
+        <span>打卡 <b id="chkDone">0</b>/<b id="chkTotal">0</b></span>
+        <span>模拟题 <b id="qaDone">0</b>/<b id="qaTotal">0</b></span>
+      </div>
+    </div>
+
+    <div class="side-card tip-card">
+      <div class="side-card-title">面试黄金 6 问法</div>
+      <p class="side-note">每个技术点用 6 个问题自检：<br>① 做什么的 ② 怎么做 ③ 底层逻辑 ④ 怎么测/坑点 ⑤ 开源生态 ⑥ 怎么挂钩我的项目</p>
+    </div>
+  </aside>
+
+  <div class="drawer-mask" id="drawerMask" hidden></div>
+
+  <main class="main" id="mainStage">
+    <div class="stage-inner" id="stageContent"></div>
+  </main>
+</div>
+
+<script src="assets/data-core.js"></script>
+<script src="assets/data-rl-eval.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
