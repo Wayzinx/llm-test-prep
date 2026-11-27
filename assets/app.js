@@ -3,6 +3,8 @@
 
   var CORE = window.PREP_CORE;
   var RLEVAL = window.PREP_RL_EVAL;
+  var BASICS = window.PREP_BASICS_CODING;
+  var DRILL = window.PREP_DRILL;
   var STORE_KEY = "llmt:state:v1";
 
   var state = loadState();
@@ -14,10 +16,18 @@
       tab: "overview",
       checks: {},
       mastered: {},
+      weak: {},
       openQa: { Q01: true },
+      openCode: { C01: true },
       qaCat: "全部",
       qaOnlyTodo: false,
+      codeTrack: "全部",
       rlStage: 2,
+      drillPool: "all",
+      drillDeck: [],
+      drillIdx: 0,
+      drillReveal: false,
+      drillNote: "",
       sim: { prompt: 2048, output: 512, conc: 16, cache: 0, prec: "bf16" }
     };
     try {
@@ -25,7 +35,8 @@
       if (raw) {
         var parsed = JSON.parse(raw);
         return Object.assign(def, parsed, {
-          sim: Object.assign(def.sim, parsed.sim || {})
+          sim: Object.assign(def.sim, parsed.sim || {}),
+          weak: parsed.weak || {}
         });
       }
     } catch (e) {}
@@ -37,6 +48,7 @@
       localStorage.setItem(STORE_KEY, JSON.stringify({
         checks: state.checks,
         mastered: state.mastered,
+        weak: state.weak,
         rlStage: state.rlStage,
         sim: state.sim
       }));
@@ -62,8 +74,9 @@
   function updateProgress() {
     var chkTotal = CORE.plan7Days.length;
     var chkDone = CORE.plan7Days.filter(function (p) { return state.checks[p.id]; }).length;
-    var qaTotal = RLEVAL.qaList.length;
-    var qaDone = RLEVAL.qaList.filter(function (q) { return state.mastered[q.id]; }).length;
+    var allQ = DRILL.getAllQuestions();
+    var qaTotal = allQ.length;
+    var qaDone = allQ.filter(function (q) { return state.mastered[q.id]; }).length;
     var pct = Math.round(((chkDone + qaDone) / (chkTotal + qaTotal)) * 100);
 
     document.getElementById("progVal").textContent = pct + "%";
@@ -97,6 +110,9 @@
       case "rl":       html = RLEVAL.renderRL(state); break;
       case "eval":     html = RLEVAL.renderEval(); break;
       case "qa":       html = RLEVAL.renderEvalAndQaBridge(state); break;
+      case "basics":   html = BASICS.renderBasics(); break;
+      case "coding":   html = BASICS.renderCoding(state); break;
+      case "drill":    html = DRILL.renderDrill(state); break;
       default:         html = CORE.renderOverview(state);
     }
     stage.innerHTML = html + renderPager();
@@ -104,7 +120,48 @@
     updateProgress();
 
     if (state.tab === "perf") bindPerfSimulator();
+    if (state.tab === "drill") bindDrillInputs();
     if (scrollTop !== false) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function bindDrillInputs() {
+    var sel = document.getElementById("drillPoolSel");
+    if (sel) {
+      sel.addEventListener("change", function () {
+        state.drillPool = sel.value;
+        drawSingleByPool(state.drillPool);
+      });
+    }
+    var notes = document.getElementById("drillNotes");
+    if (notes) {
+      notes.addEventListener("input", function () {
+        state.drillNote = notes.value;
+      });
+    }
+  }
+
+  function filterByPool(all, pool) {
+    if (pool === "resume") return all.filter(function (q) { return q.cat === "简历深挖" || q.cat === "跨界防守" || q.cat === "项目深挖"; });
+    if (pool === "llm") return all.filter(function (q) { return ["RL+Agent", "推理性能", "协议兼容", "部署推理", "效果评估", "体系协同", "线上排障", "链路质量", "工程思维"].indexOf(q.cat) !== -1; });
+    if (pool === "basics") return all.filter(function (q) { return q.cat === "基础八股"; });
+    if (pool === "coding") return all.filter(function (q) { return q.cat === "手撕Coding"; });
+    return all;
+  }
+
+  function drawSingleByPool(pool) {
+    var all = filterByPool(DRILL.getAllQuestions(), pool);
+    if (!all.length) all = DRILL.getAllQuestions();
+    var shuffled = all.slice().sort(function (a, b) {
+      var wa = state.weak[a.id] ? 0 : (state.mastered[a.id] ? 2 : 1);
+      var wb = state.weak[b.id] ? 0 : (state.mastered[b.id] ? 2 : 1);
+      if (wa !== wb) return wa - wb;
+      return Math.random() - 0.5;
+    });
+    state.drillDeck = shuffled.slice(0, Math.min(8, shuffled.length)).map(function (x) { return x.id; });
+    state.drillIdx = 0;
+    state.drillReveal = false;
+    state.drillNote = "";
+    renderStage(false);
   }
 
   function goTab(id, anchorId) {
@@ -248,7 +305,9 @@
       { tab: "protocol", cat: "接口协议", title: "Tool Calling 流式拼接 / Thinking / Structured Outputs", text: "Function Calling Parallel Tool Calls JSON Schema XGrammar reasoning_content 网关转换 429" },
       { tab: "rl", cat: "RL+Agent", title: "SFT vs PPO vs DPO vs GRPO / RLVR 对比", text: "强化学习 后训练 DeepSeek R1 可验证奖励 Critic 组内相对优势 异步RL AReaL veRL OpenRLHF TRL" },
       { tab: "eval", cat: "效果评估", title: "主流 Benchmark 全景（BFCL / SWE-bench / RULER / MMLU-Pro）", text: "Tau-bench GAIA AIME GPQA LiveCodeBench IFEval 大海捞针 NIAH PPL 过度拒答 Over-refusal" },
-      { tab: "eval", cat: "效果评估", title: "四级判定阶梯 · pass@k / pass^k · 开源评测框架", text: "LLM-as-Judge 校准 防过拟合 EvalScope OpenCompass Inspect AI lm-evaluation-harness" }
+      { tab: "eval", cat: "效果评估", title: "四级判定阶梯 · pass@k / pass^k · 开源评测框架", text: "LLM-as-Judge 校准 防过拟合 EvalScope OpenCompass Inspect AI lm-evaluation-harness" },
+      { tab: "basics", cat: "基模加餐", title: "MoE 专家并行热点 & 快慢思考 Overthinking", text: "混合专家 EP All-to-All 路由倾斜 Token Dropping enable_thinking reasoning_content 过度思考 双TTFT" },
+      { tab: "basics", cat: "通用八股", title: "计网 / OS / MySQL / Redis / SQL / Transformer KV 公式", text: "TCP TIME_WAIT SSE WebSocket 轮询 Python GIL asyncio MySQL MVCC CAS Fencing Redis 穿透 击穿 雪崩 NULL <=> GQA O(n2) nvidia-smi dmesg" }
     ];
     RLEVAL.rlStages.forEach(function (st, idx) {
       items.push({
@@ -262,6 +321,20 @@
         tab: "qa", qaId: q.id, cat: "模拟题 · " + q.cat,
         title: q.id + " · " + q.q,
         text: q.one + " " + q.ans.replace(/<[^>]+>/g, " ") + " " + q.pit
+      });
+    });
+    DRILL.extraQa.forEach(function (q) {
+      items.push({
+        tab: "drill", drillQid: q.id, cat: "抽题库 · " + q.cat,
+        title: q.id + " · " + q.q,
+        text: q.one + " " + q.ans.replace(/<[^>]+>/g, " ") + " " + q.pit
+      });
+    });
+    BASICS.codingList.forEach(function (c) {
+      items.push({
+        tab: "coding", codeId: c.id, cat: "手撕Coding · " + c.track,
+        title: c.id + " · " + c.title,
+        text: c.desc + " " + c.focus + " " + c.edgeCases.join(" ")
       });
     });
     return items;
@@ -310,6 +383,15 @@
       state.qaOnlyTodo = false;
       state.openQa[hit.qaId] = true;
       goTab("qa", "qa-" + hit.qaId);
+    } else if (hit.drillQid) {
+      state.drillDeck = [hit.drillQid];
+      state.drillIdx = 0;
+      state.drillReveal = true;
+      goTab("drill");
+    } else if (hit.codeId) {
+      state.codeTrack = "全部";
+      state.openCode[hit.codeId] = true;
+      goTab("coding", "code-" + hit.codeId);
     } else {
       goTab(hit.tab);
     }
@@ -372,6 +454,91 @@
     if (e.target.id === "collapseAllBtn") {
       state.openQa = {};
       renderStage(false);
+      return;
+    }
+
+    /* 手撕 Coding 交互 */
+    var codeTrackBtn = e.target.closest("button[data-codetrack]");
+    if (codeTrackBtn) {
+      state.codeTrack = codeTrackBtn.getAttribute("data-codetrack");
+      renderStage(false);
+      return;
+    }
+    var codeToggle = e.target.closest("button[data-codetoggle]");
+    if (codeToggle) {
+      var cid0 = codeToggle.getAttribute("data-codetoggle");
+      state.openCode[cid0] = !state.openCode[cid0];
+      renderStage(false);
+      return;
+    }
+
+    /* 模拟面试官抽题舱交互 */
+    if (e.target.id === "btnGenRound") {
+      state.drillDeck = DRILL.buildMockRound(DRILL.getAllQuestions(), state);
+      state.drillIdx = 0;
+      state.drillReveal = false;
+      state.drillNote = "";
+      renderStage(false);
+      return;
+    }
+    if (e.target.id === "btnDrawRand") {
+      drawSingleByPool(state.drillPool || "all");
+      return;
+    }
+    if (e.target.id === "btnDrawWeak") {
+      var allQ = DRILL.getAllQuestions();
+      var weakList = allQ.filter(function (q) { return state.weak[q.id]; }).map(function (q) { return q.id; });
+      if (!weakList.length) {
+        alert("目前薄弱错题本为空，点击「讲磕巴了」可以把不熟练的题加入回炉池！");
+        return;
+      }
+      state.drillDeck = weakList;
+      state.drillIdx = 0;
+      state.drillReveal = false;
+      state.drillNote = "";
+      renderStage(false);
+      return;
+    }
+    var jumpBtn = e.target.closest("button[data-drilljump]");
+    if (jumpBtn) {
+      state.drillIdx = Number(jumpBtn.getAttribute("data-drilljump"));
+      state.drillReveal = false;
+      state.drillNote = "";
+      renderStage(false);
+      return;
+    }
+    if (e.target.id === "btnToggleReveal") {
+      state.drillReveal = !state.drillReveal;
+      renderStage(false);
+      return;
+    }
+    if (e.target.id === "btnDrillOk") {
+      var curIdOk = (state.drillDeck || [])[state.drillIdx || 0];
+      if (curIdOk) {
+        state.mastered[curIdOk] = !state.mastered[curIdOk];
+        if (state.mastered[curIdOk]) delete state.weak[curIdOk];
+        saveState();
+        renderStage(false);
+      }
+      return;
+    }
+    if (e.target.id === "btnDrillWeak") {
+      var curIdW = (state.drillDeck || [])[state.drillIdx || 0];
+      if (curIdW) {
+        state.weak[curIdW] = !state.weak[curIdW];
+        if (state.weak[curIdW]) delete state.mastered[curIdW];
+        saveState();
+        renderStage(false);
+      }
+      return;
+    }
+    if (e.target.id === "btnDrillNext") {
+      if (state.drillDeck && state.drillDeck.length) {
+        state.drillIdx = (state.drillIdx + 1) % state.drillDeck.length;
+        state.drillReveal = false;
+        state.drillNote = "";
+        renderStage(false);
+      }
       return;
     }
 

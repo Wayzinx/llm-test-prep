@@ -768,6 +768,102 @@ td strong { color: var(--ink); }
   font-weight: 600;
 }
 
+.pill.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.pill.primary:hover { opacity: .92; color: var(--on-accent); }
+
+/* ---------- 模拟面试官抽题舱 ---------- */
+.drill-controls { margin-bottom: 16px; }
+.drill-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.drill-pool-wrap {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.drill-sel {
+  height: 32px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  background: var(--raise);
+  color: var(--ink);
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12.5px;
+}
+.drill-dots {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.d-dot {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line2);
+  background: var(--surface);
+  font: 700 11.5px/1.4 var(--mono);
+  color: var(--ink2);
+}
+.d-dot.on { border-color: var(--accent); background: var(--accent-weak); color: var(--accent); }
+.d-dot.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+.d-dot.weak { border-color: var(--risk); background: var(--risk-bg); color: var(--risk); }
+
+.drill-stage { border-top: 3px solid var(--accent); }
+.drill-q-head { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.drill-q-text { font: 700 20px/1.5 var(--serif); margin: 6px 0 14px; color: var(--ink); }
+.drill-scratch textarea {
+  width: 100%;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 10px 12px;
+  font: 13.5px/1.65 var(--sans);
+  resize: vertical;
+}
+.drill-scratch textarea:focus { outline: none; border-color: var(--accent); }
+.drill-reveal-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.btn-weak {
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line2);
+  background: var(--raise);
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.btn-weak.on {
+  background: var(--risk);
+  border-color: var(--risk);
+  color: #fff;
+  font-weight: 600;
+}
+.drill-answer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line2);
+}
+
 /* ---------- 翻页底部 ---------- */
 .pager {
   display: flex;

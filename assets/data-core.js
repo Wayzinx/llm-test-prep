@@ -6,7 +6,10 @@ window.PREP_CORE = {
     { id: "protocol", num: "03", title: "接口协议与兼容测试", sub: "SSE · ToolCall · Thinking · MCP" },
     { id: "rl",       num: "04", title: "RL + Agent 全流程校验", sub: "GRPO · Rollout · Verifier · 训推对齐" },
     { id: "eval",     num: "05", title: "模型与 Agent 效果评估", sub: "Benchmark · pass^k · Judge 校准" },
-    { id: "qa",       num: "06", title: "项目迁移 & 18 题模拟", sub: "跨界防守 · 闪卡自测 · 反问清单" }
+    { id: "qa",       num: "06", title: "项目迁移 & 18 题精讲", sub: "跨界防守 · 翻译映射卡" },
+    { id: "basics",   num: "07", title: "基模加餐 & 八股速通", sub: "MoE · 快慢思考 · 计网/OS/DB/SQL" },
+    { id: "coding",   num: "08", title: "手撕 Coding 8 题", sub: "SSE/限流/LRU/异步压测 + 算法" },
+    { id: "drill",    num: "09", title: "模拟面试官抽题舱", sub: "50 题组卷 · 随机抽题 · 薄弱回炉" }
   ],
 
   plan7Days: [
